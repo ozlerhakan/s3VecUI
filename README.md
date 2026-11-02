@@ -29,6 +29,36 @@ S3 Vectors ships with an API and no console worth the name. Every look at your d
 - 🔁 **Any profile, any region** — pick from `~/.aws/config` in the top bar; *Test* shows the caller identity before you save.
 - 🌗 **Light by default, dark on demand** — dense tables, mono keys, keyboard‑friendly.
 
+## 📸 Tour
+
+**Vector explorer** — metadata fields on the left with type and coverage, vectors on the right.
+
+![Vector explorer with field sidebar](images/02.png)
+
+**Bucket → Indexes** — dimension, metric and mode per index.
+
+![Bucket indexes](images/01.png)
+
+**Create bucket** — encryption, tags, and the `CreateVectorBucket` code it will run.
+
+![Create bucket modal](images/07.png)
+
+**Vector drawer** — metadata as table or JSON, vector stats, *Query similar*.
+
+![Vector drawer](images/04.png)
+
+**Edit vector** — key, floats, metadata JSON; `PutVectors` code underneath.
+
+![Edit vector](images/03.png)
+
+**Console** — any operation as boto3 kwargs, pretty response, request ID, history.
+
+![Console](images/05.png)
+
+**Permissions** — IAM actions per screen and a minimal policy to copy.
+
+![Permissions](images/06.png)
+
 ## 🎬 Try it in 60 seconds
 
 ```bash
