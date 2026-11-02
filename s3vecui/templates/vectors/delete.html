@@ -1,0 +1,11 @@
+{% import "macros.html" as m %}
+{% call m.modal("Delete " ~ keys | length ~ " vector(s)") %}
+<form hx-post="/buckets/{{ bucket_name }}/indexes/{{ index_name }}/vectors/delete" class="space-y-3">
+  <input type="hidden" name="confirm" value="1">
+  <ul class="mono text-xs max-h-48 overflow-y-auto card p-2 space-y-0.5">
+    {% for k in keys %}<li><input type="hidden" name="keys" value="{{ k }}">{{ k }}</li>{% endfor %}
+  </ul>
+  <div class="flex justify-end"><button class="btn-danger" autofocus>{{ m.icon("trash") }} Delete</button></div>
+</form>
+{{ m.code_panel(snippet) }}
+{% endcall %}

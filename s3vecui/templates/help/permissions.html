@@ -1,0 +1,18 @@
+{% extends base %}
+{% block title %}Permissions · s3VecUI{% endblock %}
+{% block content %}
+<div class="max-w-3xl space-y-4">
+  {{ m.crumbs([("Permissions", "/help/permissions")]) }}
+  <h1 class="text-lg font-semibold">IAM permissions</h1>
+  <p class="text-muted">s3VecUI calls AWS with the credentials of the selected profile. Each screen needs these actions:</p>
+  <div class="card overflow-hidden">
+    <table class="table">
+      <thead><tr><th>Screen</th><th>Actions</th></tr></thead>
+      <tbody>{% for screen, actions in screens %}<tr><td class="whitespace-nowrap align-top">{{ screen }}</td><td class="mono text-xs">{{ actions | join(", ") }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <h2 class="font-medium">Minimal policy</h2>
+  <p class="text-muted">Drop the <span class="mono">S3VecUIWrite</span> statement for a read-only setup. Also in <span class="mono">docs/iam-policy.json</span>.</p>
+  <pre class="code"><code>{{ policy }}</code></pre>
+</div>
+{% endblock %}

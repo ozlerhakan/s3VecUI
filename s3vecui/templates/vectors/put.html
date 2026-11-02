@@ -1,0 +1,21 @@
+{% import "macros.html" as m %}
+{% set ib = "/buckets/" ~ bucket_name ~ "/indexes/" ~ index_name %}
+{% call m.modal(("Edit vector" if key else "Put vectors") ~ " · " ~ idx.dimension ~ "d " ~ idx.distanceMetric, "max-w-3xl") %}
+<form id="put-form" hx-post="{{ ib }}/vectors/put" class="space-y-3" x-data="{ mode: 'single' }">
+  <div class="flex gap-1 border-b border-border">
+    <button type="button" class="tab" :class="mode === 'single' && 'tab-active'" @click="mode = 'single'">Single</button>
+    <button type="button" class="tab" :class="mode === 'batch' && 'tab-active'" @click="mode = 'batch'">Batch</button>
+  </div>
+  <input type="hidden" name="mode" :value="mode">
+  <div x-show="mode === 'single'" class="space-y-3">
+    <label class="field"><span>Key</span><input class="input mono" name="key" value="{{ key }}" {{ "autofocus" if not key }}></label>
+    <label class="field"><span>Vector <span class="text-muted">({{ idx.dimension }} floats; JSON array or comma/space separated)</span></span><textarea class="input mono h-24" name="vector" spellcheck="false">{{ vector }}</textarea></label>
+    <label class="field"><span>Metadata <span class="text-muted">(JSON object, optional)</span></span><textarea class="input mono h-32" name="metadata" data-editor="json" spellcheck="false">{{ metadata }}</textarea></label>
+  </div>
+  <div x-show="mode === 'batch'" x-cloak class="space-y-3">
+    <label class="field"><span>Vectors <span class="text-muted">(JSON array of {key, data, metadata} or JSONL; sent in chunks of 500)</span></span><textarea class="input mono h-64" name="batch" spellcheck="false" placeholder='[{"key": "doc-1", "data": [0.1, 0.2], "metadata": {"genre": "scifi"}}]'></textarea></label>
+  </div>
+  <div class="flex justify-end"><button class="btn-primary">Put</button></div>
+</form>
+{{ m.snippet_live(ib ~ "/vectors/snippet", "put-form", snippet) }}
+{% endcall %}

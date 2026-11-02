@@ -1,0 +1,7 @@
+{{ m.crumbs([("Buckets", "/buckets"), (bucket.vectorBucketName, "/buckets/" ~ bucket.vectorBucketName)]) }}
+<div class="flex items-center gap-2 mb-2">
+  <h1 class="text-lg font-semibold mono">{{ bucket.vectorBucketName }}</h1>
+  <span class="badge">{{ bucket.defaultIndexMode or "CLASSIC" }}</span>
+</div>
+{% set b = "/buckets/" ~ bucket.vectorBucketName %}
+{{ m.tabs([("indexes", "Indexes", b), ("properties", "Properties", b ~ "/properties"), ("policy", "Policy", b ~ "/policy"), ("tags", "Tags", b ~ "/tags")], tab) }}

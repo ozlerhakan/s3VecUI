@@ -1,0 +1,84 @@
+@import "tailwindcss";
+@source "../templates";
+@source "./app.js";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-border: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+}
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --elevated: #eef0f4;
+  --border: #e3e6eb;
+  --fg: #111827;
+  --muted: #6b7280;
+  --accent: #4f46e5;
+  --accent-fg: #ffffff;
+  --danger: #dc2626;
+  --warning: #b45309;
+  --success: #15803d;
+}
+.dark {
+  --bg: #0c1017;
+  --surface: #121823;
+  --elevated: #1b2330;
+  --border: #273041;
+  --fg: #e5e7eb;
+  --muted: #94a3b8;
+  --accent: #818cf8;
+  --accent-fg: #0c1017;
+  --danger: #f87171;
+  --warning: #fbbf24;
+  --success: #4ade80;
+}
+
+[x-cloak] { display: none !important; }
+.htmx-indicator { opacity: 0; transition: opacity 150ms; }
+.htmx-request .htmx-indicator, .htmx-request.htmx-indicator { opacity: 1; }
+
+@layer components {
+  .mono { @apply font-mono text-[0.8125rem]; }
+  .card { @apply rounded-lg border border-border bg-surface; }
+  .link { @apply text-accent hover:underline; }
+  .btn { @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-md border font-medium disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap border-border bg-surface hover:bg-elevated; }
+  .btn-primary { @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-md border font-medium disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap border-accent bg-accent text-accent-fg hover:bg-accent/90; }
+  .btn-danger { @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-md border font-medium disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap border-danger/40 bg-surface text-danger hover:bg-danger/10; }
+  .btn-ghost { @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-md border font-medium disabled:opacity-50 disabled:pointer-events-none whitespace-nowrap border-transparent bg-transparent hover:bg-elevated; }
+  .btn-ghost-sm { @apply inline-flex items-center gap-1 h-6 px-1.5 rounded text-xs text-muted hover:bg-elevated hover:text-fg; }
+  .btn-icon { @apply inline-flex items-center justify-center size-8 rounded-md text-muted hover:bg-elevated hover:text-fg; }
+  .pill { @apply inline-flex items-center gap-2 h-8 px-3 rounded-full border border-border bg-surface hover:bg-elevated text-xs; }
+  .input { @apply h-8 w-full rounded-md border border-border bg-surface px-2 text-sm focus:outline-none focus:ring-2 focus:ring-accent/40 focus:border-accent; }
+  textarea.input { @apply h-auto py-1.5; }
+  .field { @apply block space-y-1; }
+  .field > span { @apply block text-xs text-muted; }
+  .badge { @apply inline-flex items-center h-5 px-1.5 rounded bg-elevated text-xs text-muted font-mono; }
+  .badge-success { @apply inline-flex items-center h-5 px-1.5 rounded text-xs font-mono bg-success/15 text-success; }
+  .badge-warning { @apply inline-flex items-center h-5 px-1.5 rounded text-xs font-mono bg-warning/15 text-warning; }
+  .tab { @apply px-3 py-2 -mb-px border-b-2 border-transparent text-muted hover:text-fg; }
+  .tab-active { @apply border-accent text-fg; }
+  .tab-sm { @apply px-2 py-1 rounded text-muted hover:text-fg; }
+  .tab-sm-active { @apply bg-surface text-fg shadow-sm; }
+  .nav-link { @apply flex items-center gap-2 px-2 h-8 rounded-md text-muted hover:bg-elevated hover:text-fg; }
+  .table { @apply w-full text-left; }
+  .table th { @apply px-3 py-1.5 text-xs font-medium text-muted border-b border-border bg-elevated/40; }
+  .table td { @apply px-3 py-1.5 border-b border-border/60 align-middle; }
+  .table tr:last-child td { @apply border-b-0; }
+  .code { @apply p-3 overflow-auto text-xs font-mono leading-relaxed bg-elevated/40 whitespace-pre; }
+  .props { @apply grid grid-cols-[10rem_1fr] gap-y-2 gap-x-3; }
+  .props dt { @apply text-muted; }
+  .props dd { @apply break-all; }
+  .cm-editor { @apply rounded-md border border-border text-[0.8125rem]; }
+  .cm-editor.cm-focused { @apply outline-none ring-2 ring-accent/40 border-accent; }
+}

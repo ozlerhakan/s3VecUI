@@ -1,0 +1,24 @@
+{% import "macros.html" as m %}
+{% call m.modal("Create index in " ~ bucket_name, "max-w-2xl") %}
+<form id="index-form" hx-post="/buckets/{{ bucket_name }}/indexes" class="space-y-3" x-data="{ sse: '' }">
+  <label class="field"><span>Name</span><input class="input mono" name="name" required pattern="[a-z0-9.-]{3,63}" placeholder="my-index" autofocus></label>
+  <div class="grid grid-cols-2 gap-3">
+    <label class="field"><span>Dimension</span><input class="input mono" name="dimension" type="number" min="1" max="4096" value="1024" required></label>
+    <label class="field"><span>Distance metric</span>
+      <select class="input" name="metric"><option value="cosine">cosine</option><option value="euclidean">euclidean</option></select>
+    </label>
+  </div>
+  <label class="field"><span>Non-filterable metadata keys <span class="text-muted">(comma separated; stored but not usable in filters)</span></span><input class="input mono" name="non_filterable" placeholder="source_text, chunk"></label>
+  <div class="grid grid-cols-2 gap-3">
+    <label class="field"><span>Encryption</span>
+      <select class="input" name="sse" x-model="sse">
+        <option value="">Bucket default</option><option value="AES256">AES256</option><option value="aws:kms">aws:kms</option>
+      </select>
+    </label>
+    <label class="field" x-show="sse === 'aws:kms'"><span>KMS key ARN</span><input class="input mono" name="kms_key_arn"></label>
+  </div>
+  <label class="field"><span>Tags <span class="text-muted">(one key=value per line)</span></span><textarea class="input mono h-16" name="tags"></textarea></label>
+  <div class="flex justify-end"><button class="btn-primary">Create</button></div>
+</form>
+{{ m.snippet_live("/buckets/" ~ bucket_name ~ "/indexes/snippet", "index-form", snippet) }}
+{% endcall %}

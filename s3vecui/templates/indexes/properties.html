@@ -1,0 +1,34 @@
+{% extends base %}
+{% block title %}{{ bucket.vectorBucketName }} · Properties{% endblock %}
+{% block content %}
+<div x-data="{ code: false }">
+  {% include "indexes/_header.html" %}
+  <div class="grid gap-4 max-w-3xl">
+    <div class="card p-4">
+      <div class="flex items-center mb-3"><h2 class="font-medium">Properties</h2><span class="flex-1"></span>{{ m.code_toggle() }}</div>
+      <div x-show="code" x-cloak class="mb-3">{{ m.code_panel(snippet) }}</div>
+      <dl class="props">
+        <dt>ARN</dt><dd class="mono">{{ bucket.vectorBucketArn }}</dd>
+        <dt>Created</dt><dd>{{ m.ts(bucket.creationTime) }}</dd>
+        <dt>Encryption</dt><dd class="mono">{{ bucket.encryptionConfiguration.sseType if bucket.encryptionConfiguration else "AES256" }}{% if bucket.encryptionConfiguration and bucket.encryptionConfiguration.kmsKeyArn %} · {{ bucket.encryptionConfiguration.kmsKeyArn }}{% endif %}</dd>
+      </dl>
+    </div>
+    <div class="card p-4" x-data="{ code: false }">
+      <div class="flex items-center mb-1"><h2 class="font-medium">Default index mode</h2><span class="flex-1"></span>{{ m.code_toggle() }}</div>
+      <p class="text-muted mb-3">Applied to new indexes created in this bucket.</p>
+      <div x-show="code" x-cloak class="mb-3">{{ m.code_panel(mode_snippet) }}</div>
+      <form hx-post="/buckets/{{ bucket.vectorBucketName }}/properties/mode" class="flex items-center gap-4">
+        {% for mode in ["CLASSIC", "ENHANCED"] %}
+        <label class="flex items-center gap-2"><input type="radio" name="mode" value="{{ mode }}" {{ "checked" if (bucket.defaultIndexMode or "CLASSIC") == mode }}> {{ mode }}</label>
+        {% endfor %}
+        <button class="btn">Save</button>
+      </form>
+    </div>
+    <div class="card p-4 border-danger/40">
+      <h2 class="font-medium text-danger mb-1">Danger zone</h2>
+      <p class="text-muted mb-3">Deleting a bucket requires all its indexes to be deleted first.</p>
+      <button class="btn-danger" hx-get="/buckets/{{ bucket.vectorBucketName }}/delete" hx-target="#modal">{{ m.icon("trash") }} Delete bucket</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

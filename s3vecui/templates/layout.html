@@ -1,0 +1,59 @@
+{% import "macros.html" as m %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}s3VecUI{% endblock %}</title>
+  <script>if (localStorage.theme === 'dark') document.documentElement.classList.add('dark')</script>
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}">
+  <script src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://unpkg.com/alpinejs@3.14.8/dist/cdn.min.js"></script>
+  <script src="/static/app.js"></script>
+  <script type="module" src="/static/editor.js"></script>
+</head>
+<body class="min-h-screen bg-bg text-fg text-sm antialiased" hx-headers='{"X-CSRF-Token": "{{ csrf }}"}'>
+{% if user %}
+<div class="flex min-h-screen">
+  <aside class="w-52 shrink-0 border-r border-border bg-surface flex flex-col">
+    <a href="/buckets" class="flex items-center gap-2 px-4 h-12 border-b border-border font-semibold">
+      {{ m.icon("database", "size-5 text-accent") }} s3VecUI
+    </a>
+    <nav class="p-2 space-y-0.5">
+      <a href="/buckets" hx-get="/buckets" hx-target="#content" hx-push-url="true" class="nav-link">{{ m.icon("database") }} Buckets</a>
+      <a href="/console" hx-get="/console" hx-target="#content" hx-push-url="true" class="nav-link">{{ m.icon("terminal") }} Console</a>
+      <a href="/help/permissions" hx-get="/help/permissions" hx-target="#content" hx-push-url="true" class="nav-link">{{ m.icon("shield") }} Permissions</a>
+    </nav>
+  </aside>
+  <div class="flex-1 min-w-0 flex flex-col">
+    <header class="h-12 border-b border-border bg-surface flex items-center gap-2 px-4">
+      <span class="flex-1"></span>
+      <button type="button" class="pill" hx-get="/connection" hx-target="#modal" title="Change profile / region">
+        <span class="size-2 rounded-full bg-success"></span>
+        <span class="mono">{{ profile or "default" }} · {{ region }}</span>
+      </button>
+      <button type="button" class="btn-icon" onclick="S3V.toggleDark()" title="Toggle dark mode">
+        <span class="dark:hidden">{{ m.icon("moon") }}</span><span class="hidden dark:inline">{{ m.icon("sun") }}</span>
+      </button>
+      <form method="post" action="/logout" hx-post="/logout" class="contents">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button type="submit" class="btn-ghost" title="Log out {{ user.username }}">Log out</button>
+      </form>
+    </header>
+    <main id="content" hx-history-elt class="flex-1 p-5 max-w-7xl w-full">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% else %}
+<main class="min-h-screen flex items-center justify-center p-4">
+  <div class="w-full max-w-sm">{% block auth %}{% endblock %}</div>
+</main>
+{% endif %}
+<div id="modal"></div>
+<div id="drawer"></div>
+<div id="toasts" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 w-96 max-w-full">
+  {% if flash %}{% with message=flash.message, kind=flash.kind, detail=None %}{% include "toast.html" %}{% endwith %}{% endif %}
+</div>
+</body>
+</html>

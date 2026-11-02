@@ -1,0 +1,23 @@
+{% extends base %}
+{% block title %}{{ bucket.vectorBucketName }} · Policy{% endblock %}
+{% block content %}
+<div>
+  {% include "indexes/_header.html" %}
+  <div class="grid gap-4 max-w-4xl">
+    <form id="policy-form" hx-post="/buckets/{{ bucket.vectorBucketName }}/policy" class="card p-4 space-y-3">
+      <div class="flex items-center gap-2">
+        <h2 class="font-medium">Bucket policy</h2>
+        {% if not policy %}<span class="badge">none</span>{% endif %}
+        <span class="flex-1"></span>
+        <button type="button" class="btn-ghost" onclick='S3V.setValue(document.getElementById("policy"), {{ sample | tojson }})'>Insert sample</button>
+      </div>
+      <textarea id="policy" name="policy" data-editor="json" class="input mono h-72" spellcheck="false">{{ policy }}</textarea>
+      <div class="flex gap-2 justify-end">
+        {% if policy %}<button type="button" class="btn-danger" hx-post="/buckets/{{ bucket.vectorBucketName }}/policy/delete" hx-confirm="Delete the bucket policy?">{{ m.icon("trash") }} Delete policy</button>{% endif %}
+        <button class="btn-primary">Save policy</button>
+      </div>
+    </form>
+    {{ m.snippet_live("/buckets/" ~ bucket.vectorBucketName ~ "/policy/snippet", "policy-form", put_snippet) }}
+  </div>
+</div>
+{% endblock %}

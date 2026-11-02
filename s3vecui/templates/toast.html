@@ -1,0 +1,9 @@
+{% import "macros.html" as m %}
+<div class="card shadow-lg p-3 flex items-start gap-2 border-l-4 {{ 'border-l-danger' if kind == 'error' else 'border-l-success' }}"
+     x-data x-init="{% if kind != 'error' %}setTimeout(() => $el.remove(), 5000){% endif %}">
+  <div class="flex-1 min-w-0">
+    <p>{{ message }}</p>
+    {% if detail %}<details class="mt-1 text-xs text-muted"><summary class="cursor-pointer">Details</summary><pre class="mt-1 whitespace-pre-wrap break-all">{{ detail }}</pre></details>{% endif %}
+  </div>
+  <button type="button" class="btn-icon -m-1" @click="$root.remove()" aria-label="Dismiss">{{ m.icon("x") }}</button>
+</div>

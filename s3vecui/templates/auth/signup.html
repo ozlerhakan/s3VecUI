@@ -1,0 +1,18 @@
+{% extends base %}
+{% block title %}Sign up · s3VecUI{% endblock %}
+{% block auth %}
+<div class="card p-6 space-y-4">
+  <h1 class="font-semibold text-lg flex items-center gap-2">{{ m.icon("database", "size-5 text-accent") }} Create account</h1>
+  {% if error %}<p class="text-danger">{{ error }}</p>{% endif %}
+  <form method="post" action="/signup" class="space-y-3">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><span>Username</span><input class="input" name="username" required minlength="2" autofocus></label>
+    <label class="field"><span>Password</span><input class="input" name="password" type="password" required minlength="8"></label>
+    <button class="btn-primary w-full">Sign up</button>
+  </form>
+  <div class="border-t border-border pt-4 space-y-2">
+    <p class="text-muted text-center">Already have an account?</p>
+    <a href="/login" class="btn w-full justify-center border-success bg-success text-white hover:bg-success/90">Log in</a>
+  </div>
+</div>
+{% endblock %}

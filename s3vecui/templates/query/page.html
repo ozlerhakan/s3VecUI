@@ -1,0 +1,43 @@
+{% extends base %}
+{% block title %}{{ idx.indexName }} · Query{% endblock %}
+{% block content %}
+{% set ib = "/buckets/" ~ bucket_name ~ "/indexes/" ~ idx.indexName %}
+<div>
+  {% include "indexes/_index_header.html" %}
+  <div class="grid grid-cols-[22rem_1fr] gap-4 items-start">
+    <div class="space-y-4">
+      <form id="query-form" hx-post="{{ ib }}/query/run" hx-target="#results" hx-indicator="#query-busy" class="card p-4 space-y-3" x-data='{ mode: {{ mode | tojson }} }'
+            @keydown.meta.enter.prevent="$el.requestSubmit()" @keydown.ctrl.enter.prevent="$el.requestSubmit()">
+        <div class="flex gap-1 border-b border-border">
+          <button type="button" class="tab" :class="mode === 'vector' && 'tab-active'" @click="mode = 'vector'">Paste vector</button>
+          <button type="button" class="tab" :class="mode === 'key' && 'tab-active'" @click="mode = 'key'">More like this</button>
+        </div>
+        <input type="hidden" name="mode" :value="mode">
+        <label class="field" x-show="mode === 'vector'"><span>Query vector <span class="text-muted">({{ idx.dimension }} floats)</span></span><textarea class="input mono h-24" name="vector" spellcheck="false">{{ vector }}</textarea></label>
+        <label class="field" x-show="mode === 'key'" x-cloak><span>Vector key</span><input class="input mono" name="key" value="{{ key }}" placeholder="doc-1"></label>
+        <div class="grid grid-cols-2 gap-3">
+          <label class="field"><span>topK</span><input class="input mono" name="top_k" type="number" min="1" max="100" value="10"></label>
+          <label class="field"><span>queryMode</span>
+            <select class="input" name="query_mode"><option value="">index default</option><option>CLASSIC</option><option>ENHANCED</option></select>
+          </label>
+        </div>
+        <div class="flex gap-4">
+          <label class="flex items-center gap-2"><input type="checkbox" name="return_distance" value="1" checked> returnDistance</label>
+          <label class="flex items-center gap-2"><input type="checkbox" name="return_metadata" value="1" checked> returnMetadata</label>
+        </div>
+        <label class="field"><span>Filter <span class="text-muted">(JSON, optional)</span></span><textarea id="filter" class="input mono h-28" name="filter_json" data-editor="json" spellcheck="false"></textarea></label>
+        <div class="flex flex-wrap gap-1">
+          {% for name, f in examples %}<button type="button" class="btn-ghost-sm" onclick='S3V.setValue(document.getElementById("filter"), {{ f | tojson }})'>{{ name }}</button>{% endfor %}
+        </div>
+        <div class="flex items-center gap-2">
+          <button class="btn-primary">{{ m.icon("play") }} Query</button>
+          <span class="text-muted text-xs">⌘⏎</span>
+          <span id="query-busy" class="htmx-indicator text-muted">Running…</span>
+        </div>
+      </form>
+      {{ m.snippet_live(ib ~ "/query/snippet", "query-form", snippet) }}
+    </div>
+    <div id="results"><div class="card p-8 text-center text-muted">Run a query to see results.</div></div>
+  </div>
+</div>
+{% endblock %}

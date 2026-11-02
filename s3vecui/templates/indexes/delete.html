@@ -1,0 +1,9 @@
+{% import "macros.html" as m %}
+{% call m.modal("Delete index") %}
+<p>This permanently deletes index <span class="mono font-medium">{{ index_name }}</span> and all its vectors.</p>
+<form hx-post="/buckets/{{ bucket_name }}/indexes/{{ index_name }}/delete" class="space-y-3" x-data="{ v: '' }">
+  <label class="field"><span>Type the index name to confirm</span><input class="input mono" name="confirm_name" x-model="v" autofocus autocomplete="off"></label>
+  <div class="flex justify-end"><button class="btn-danger" :disabled='v !== {{ index_name | tojson }}'>{{ m.icon("trash") }} Delete index</button></div>
+</form>
+{{ m.code_panel(snippet) }}
+{% endcall %}

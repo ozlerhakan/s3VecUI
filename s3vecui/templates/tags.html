@@ -1,0 +1,37 @@
+{% import "macros.html" as m %}
+<div id="tags" class="space-y-3" x-data="{ code: false }">
+  <div class="flex items-center gap-2">
+    <h3 class="font-medium">Tags</h3>
+    <span class="badge">{{ tags | length }}</span>
+    <span class="flex-1"></span>
+    {{ m.code_toggle() }}
+  </div>
+  <div x-show="code" x-cloak>{{ m.code_panel(snippet) }}</div>
+  {% if tags %}
+  <table class="table">
+    <thead><tr><th>Key</th><th>Value</th><th class="w-12"></th></tr></thead>
+    <tbody>
+    {% for k, v in tags.items() | sort %}
+      <tr>
+        <td class="mono">{{ k }}</td>
+        <td class="mono">{{ v }}</td>
+        <td>
+          <form hx-post="/tags/remove" hx-target="#tags" hx-swap="outerHTML">
+            <input type="hidden" name="arn" value="{{ arn }}"><input type="hidden" name="key" value="{{ k }}">
+            <button class="btn-icon text-danger" title="Remove tag">{{ m.icon("trash") }}</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted">No tags.</p>
+  {% endif %}
+  <form hx-post="/tags/add" hx-target="#tags" hx-swap="outerHTML" class="flex gap-2 items-end">
+    <input type="hidden" name="arn" value="{{ arn }}">
+    <label class="field flex-1"><span>Key</span><input class="input" name="key" required></label>
+    <label class="field flex-1"><span>Value</span><input class="input" name="value"></label>
+    <button class="btn">{{ m.icon("plus") }} Add tag</button>
+  </form>
+</div>

@@ -1,0 +1,17 @@
+{% import "macros.html" as m %}
+{% for i in indexes %}
+{% set href = "/buckets/" ~ bucket_name ~ "/indexes/" ~ i.indexName %}
+<tr>
+  <td><a href="{{ href }}" hx-get="{{ href }}" hx-target="#content" hx-push-url="true" class="link mono">{{ i.indexName }}</a></td>
+  <td colspan="3" class="text-muted" hx-get="{{ href }}/meta" hx-trigger="revealed" hx-swap="outerHTML">…</td>
+  <td class="text-muted whitespace-nowrap">{{ m.ts(i.creationTime) }}</td>
+  <td><button class="btn-icon text-danger" hx-get="{{ href }}/delete" hx-target="#modal" title="Delete">{{ m.icon("trash") }}</button></td>
+</tr>
+{% else %}
+{% if prefix %}<tr><td colspan="6" class="text-muted text-center py-6">No indexes match "{{ prefix }}"</td></tr>{% endif %}
+{% endfor %}
+{% if next_token %}
+<tr id="more-row"><td colspan="6" class="text-center">
+  <button class="btn-ghost" hx-get="/buckets/{{ bucket_name }}/indexes/rows?prefix={{ prefix | urlencode }}&token={{ next_token | urlencode }}" hx-target="#more-row" hx-swap="outerHTML">Load more</button>
+</td></tr>
+{% endif %}

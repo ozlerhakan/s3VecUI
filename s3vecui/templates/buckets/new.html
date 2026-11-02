@@ -1,0 +1,19 @@
+{% import "macros.html" as m %}
+{% call m.modal("Create vector bucket", "max-w-2xl") %}
+<form id="bucket-form" hx-post="/buckets" class="space-y-3" x-data="{ sse: '' }">
+  <label class="field"><span>Name</span><input class="input mono" name="name" required pattern="[a-z0-9.-]{3,63}" placeholder="my-vector-bucket" autofocus></label>
+  <div class="grid grid-cols-2 gap-3">
+    <label class="field"><span>Encryption</span>
+      <select class="input" name="sse" x-model="sse">
+        <option value="">Default (AES256)</option>
+        <option value="AES256">AES256</option>
+        <option value="aws:kms">aws:kms</option>
+      </select>
+    </label>
+    <label class="field" x-show="sse === 'aws:kms'"><span>KMS key ARN</span><input class="input mono" name="kms_key_arn" placeholder="arn:aws:kms:…"></label>
+  </div>
+  <label class="field"><span>Tags <span class="text-muted">(one key=value per line)</span></span><textarea class="input mono h-16" name="tags"></textarea></label>
+  <div class="flex justify-end gap-2"><button class="btn-primary">Create</button></div>
+</form>
+{{ m.snippet_live("/buckets/snippet", "bucket-form", snippet) }}
+{% endcall %}

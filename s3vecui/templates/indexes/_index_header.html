@@ -1,0 +1,9 @@
+{% set ib = "/buckets/" ~ bucket_name ~ "/indexes/" ~ idx.indexName %}
+{{ m.crumbs([("Buckets", "/buckets"), (bucket_name, "/buckets/" ~ bucket_name), (idx.indexName, ib)]) }}
+<div class="flex items-center gap-2 mb-2">
+  <h1 class="text-lg font-semibold mono">{{ idx.indexName }}</h1>
+  <span class="badge">{{ idx.dimension }}d</span>
+  <span class="badge">{{ idx.distanceMetric }}</span>
+  <span class="badge">{{ idx.indexMode or "CLASSIC" }}</span>
+</div>
+{{ m.tabs([("vectors", "Vectors", ib), ("query", "Query", ib ~ "/query"), ("info", "Info", ib ~ "/info")], tab) }}

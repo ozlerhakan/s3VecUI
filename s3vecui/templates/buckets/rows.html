@@ -1,0 +1,16 @@
+{% import "macros.html" as m %}
+{% for b in buckets %}
+<tr>
+  <td><a href="/buckets/{{ b.vectorBucketName }}" hx-get="/buckets/{{ b.vectorBucketName }}" hx-target="#content" hx-push-url="true" class="link mono">{{ b.vectorBucketName }}</a></td>
+  <td class="mono text-muted text-xs">{{ b.vectorBucketArn }}</td>
+  <td class="text-muted whitespace-nowrap">{{ m.ts(b.creationTime) }}</td>
+  <td><button class="btn-icon text-danger" hx-get="/buckets/{{ b.vectorBucketName }}/delete" hx-target="#modal" title="Delete">{{ m.icon("trash") }}</button></td>
+</tr>
+{% else %}
+{% if prefix %}<tr><td colspan="4" class="text-muted text-center py-6">No buckets match "{{ prefix }}"</td></tr>{% endif %}
+{% endfor %}
+{% if next_token %}
+<tr id="more-row"><td colspan="4" class="text-center">
+  <button class="btn-ghost" hx-get="/buckets/rows?prefix={{ prefix | urlencode }}&token={{ next_token | urlencode }}" hx-target="#more-row" hx-swap="outerHTML">Load more</button>
+</td></tr>
+{% endif %}

@@ -1,0 +1,29 @@
+{% extends base %}
+{% block title %}{{ bucket.vectorBucketName }} · s3VecUI{% endblock %}
+{% block content %}
+<div x-data="{ code: false }">
+  {% include "indexes/_header.html" %}
+  <div class="flex items-center gap-2 mb-3">
+    <label class="relative">
+      <span class="absolute left-2 top-2 text-muted">{{ m.icon("search") }}</span>
+      <input class="input pl-8 w-64" placeholder="Filter by prefix" name="prefix" value="{{ prefix }}"
+             hx-get="/buckets/{{ bucket.vectorBucketName }}/indexes/rows" hx-trigger="input changed delay:300ms" hx-target="#rows" hx-swap="innerHTML">
+    </label>
+    <span class="flex-1"></span>
+    {{ m.code_toggle() }}
+    <button class="btn-primary" hx-get="/buckets/{{ bucket.vectorBucketName }}/indexes/new" hx-target="#modal">{{ m.icon("plus") }} Create index</button>
+  </div>
+  <div x-show="code" x-cloak class="mb-3">{{ m.code_panel(snippet) }}</div>
+  <div class="card overflow-hidden">
+    <table class="table">
+      <thead><tr><th>Name</th><th>Dimension</th><th>Metric</th><th>Mode</th><th>Created</th><th class="w-12"></th></tr></thead>
+      <tbody id="rows">{% with bucket_name=bucket.vectorBucketName %}{% include "indexes/rows.html" %}{% endwith %}</tbody>
+    </table>
+  </div>
+  {% if not indexes and not prefix %}
+  <div class="mt-4">
+    {% call m.empty_state("No indexes yet", "Create one here or with the SDK/CLI:") %}{{ m.code_panel(create_snippet) }}{% endcall %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

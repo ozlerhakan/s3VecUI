@@ -1,0 +1,9 @@
+{% import "macros.html" as m %}
+{% call m.modal("Delete bucket") %}
+<p>This permanently deletes <span class="mono font-medium">{{ bucket }}</span>. The bucket must be empty (no indexes).</p>
+<form hx-post="/buckets/{{ bucket }}/delete" class="space-y-3" x-data="{ v: '' }">
+  <label class="field"><span>Type the bucket name to confirm</span><input class="input mono" name="confirm_name" x-model="v" autofocus autocomplete="off"></label>
+  <div class="flex justify-end"><button class="btn-danger" :disabled='v !== {{ bucket | tojson }}'>{{ m.icon("trash") }} Delete bucket</button></div>
+</form>
+{{ m.code_panel(snippet) }}
+{% endcall %}

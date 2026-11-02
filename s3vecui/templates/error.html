@@ -1,0 +1,12 @@
+{% extends base %}
+{% block content %}
+<div class="card p-6 max-w-xl">
+  <h1 class="font-semibold text-danger mb-2">Something went wrong</h1>
+  <p>{{ message }}</p>
+  {% if detail %}<details class="mt-2 text-xs text-muted"><summary class="cursor-pointer">Details</summary><pre class="mt-1 whitespace-pre-wrap">{{ detail }}</pre></details>{% endif %}
+  <div class="flex gap-2 mt-4">
+    {% if connect %}<button class="btn-primary" hx-get="/connection" hx-target="#modal">Choose profile / region</button>{% endif %}
+    <a href="/buckets" class="btn">Back to buckets</a>
+  </div>
+</div>
+{% endblock %}

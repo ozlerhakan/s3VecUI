@@ -1,0 +1,40 @@
+[project]
+name = "s3vecui"
+version = "0.1.0"
+description = "Self-hosted web UI for AWS S3 Vectors"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+    "bcrypt>=5.0.0",
+    "boto3[crt]>=1.43.110",
+    "fastapi>=0.143.0",
+    "itsdangerous>=2.2.0",
+    "jinja2>=3.1.6",
+    "python-multipart>=0.0.32",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "pytest>=9.1.1",
+    "ruff>=0.16.10",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["live: read-only tests against a real AWS profile (deselected by default)"]
+addopts = "-m 'not live'"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E501"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Form"]

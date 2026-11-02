@@ -1,0 +1,8 @@
+{% extends base %}
+{% block title %}{{ bucket.vectorBucketName }} · Tags{% endblock %}
+{% block content %}
+<div>
+  {% include "indexes/_header.html" %}
+  <div class="card p-4 max-w-3xl" hx-get="/tags?arn={{ bucket.vectorBucketArn | urlencode }}" hx-trigger="load" hx-swap="innerHTML"><p class="text-muted">Loading tags…</p></div>
+</div>
+{% endblock %}

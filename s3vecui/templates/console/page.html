@@ -1,0 +1,44 @@
+{% extends base %}
+{% block title %}Console · s3VecUI{% endblock %}
+{% block content %}
+<div>
+  {{ m.crumbs([("Console", "/console")]) }}
+  <div class="grid grid-cols-[26rem_1fr] gap-4 items-start">
+    <form id="console-form" hx-post="/console/run" hx-target="#result" hx-indicator="#console-busy" class="card p-4 space-y-3"
+          @keydown.meta.enter.prevent="$el.requestSubmit()" @keydown.ctrl.enter.prevent="$el.requestSubmit()">
+      <label class="field"><span>Operation</span>
+        <select class="input mono" name="op" onchange="S3V.consoleGo(this.form)">
+          {% for group, ops in groups %}<optgroup label="{{ group }}">{% for o in ops %}<option value="{{ o }}" {{ "selected" if o == op }}>{{ o }}</option>{% endfor %}</optgroup>{% endfor %}
+        </select>
+      </label>
+      <div class="grid grid-cols-2 gap-3">
+        <label class="field"><span>Bucket <span class="text-muted">(prefill)</span></span>
+          <select class="input mono" name="bucket" onchange="this.form.index.value = ''; S3V.consoleGo(this.form)">
+            <option value="">—</option>{% for b in buckets %}<option {{ "selected" if b == bucket }}>{{ b }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Index <span class="text-muted">(prefill)</span></span>
+          <select class="input mono" name="index" onchange="S3V.consoleGo(this.form)">
+            <option value="">—</option>{% for i in indexes %}<option {{ "selected" if i == index }}>{{ i }}</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <label class="field"><span>Parameters <span class="text-muted">(boto3 kwargs as JSON)</span></span>
+        <textarea name="params" data-editor="json" class="input mono h-80" spellcheck="false">{{ params }}</textarea>
+      </label>
+      {% if mutating %}
+      <label class="flex items-center gap-2 text-warning"><input type="checkbox" name="confirm" value="1"> I understand <span class="mono">{{ op }}</span> modifies data</label>
+      {% endif %}
+      <div class="flex items-center gap-2">
+        <button class="btn-primary">{{ m.icon("play") }} Run</button>
+        <span class="text-muted text-xs">⌘⏎</span>
+        <span id="console-busy" class="htmx-indicator text-muted">Running…</span>
+      </div>
+    </form>
+    <div class="space-y-4 min-w-0">
+      <div id="result"><div class="card p-8 text-center text-muted">Run an operation to see the response.</div></div>
+      {% include "console/history.html" %}
+    </div>
+  </div>
+</div>
+{% endblock %}

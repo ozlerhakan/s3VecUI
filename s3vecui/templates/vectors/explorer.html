@@ -1,0 +1,73 @@
+{% extends base %}
+{% block title %}{{ idx.indexName }} · Vectors{% endblock %}
+{% block content %}
+<div x-data="{ code: false }">
+  {% include "indexes/_index_header.html" %}
+  <div class="flex items-center gap-2 mb-3">
+    <span class="text-muted">{{ vectors | length }} vectors on this page{% if data %} · pages capped at 1 MB when data is included{% endif %}</span>
+    <span class="flex-1"></span>
+    <label class="flex items-center gap-1 text-muted">Page size
+      <select class="input w-20" onchange="window.location = this.value">
+        {% for s in sizes %}<option value="{{ url(size=s, token='') }}" {{ "selected" if s == size }}>{{ s }}</option>{% endfor %}
+      </select>
+    </label>
+    <a href="{{ url(data=0 if data else 1, token='') }}" class="btn-ghost" title="Return vector data with each row">
+      <input type="checkbox" {{ "checked" if data }} tabindex="-1" class="pointer-events-none"> Include data
+    </a>
+    {{ m.code_toggle() }}
+    <button class="btn-primary" hx-get="{{ ib }}/vectors/put" hx-target="#modal">{{ m.icon("plus") }} Put vectors</button>
+  </div>
+  <div x-show="code" x-cloak class="mb-3">{{ m.code_panel(snippet) }}</div>
+  <div class="flex gap-4 items-start">
+    <aside class="w-56 shrink-0 card p-3">
+      <h3 class="text-xs uppercase tracking-wide text-muted mb-2">Fields <span class="normal-case">(this page)</span></h3>
+      {% for f in fields %}
+      <div class="flex items-center gap-1.5 py-1 text-xs">
+        <span class="badge w-9 justify-center">{{ f.type }}</span>
+        <span class="mono truncate flex-1" title="{{ f.key }}">{{ f.key }}</span>
+        {% if f.key in non_filterable %}<span class="text-muted" title="Non-filterable">{{ m.icon("lock", "size-3") }}</span>{% endif %}
+        <span class="text-muted">{{ f.count }}/{{ vectors | length }}</span>
+        <a href="{{ toggle(f.key) }}" hx-get="{{ toggle(f.key) }}" hx-target="#content" hx-push-url="true" class="btn-icon size-5" title="{{ 'Remove column' if f.key in chosen else 'Add column' }}">
+          {{ m.icon("x" if f.key in chosen else "plus", "size-3") }}
+        </a>
+      </div>
+      {% else %}
+      <p class="text-muted text-xs">No metadata on this page.</p>
+      {% endfor %}
+    </aside>
+    <form id="vectors-form" hx-post="{{ ib }}/vectors/delete" hx-target="#modal" class="flex-1 min-w-0" x-data="{ n: 0 }" @change="n = $el.querySelectorAll('input[name=keys]:checked').length">
+      <div class="card overflow-hidden">
+        <table class="table">
+          <thead><tr>
+            <th class="w-8"><input type="checkbox" @change="$el.closest('table').querySelectorAll('input[name=keys]').forEach(c => c.checked = $el.checked)"></th>
+            <th>Key</th>
+            {% for c in chosen %}<th class="mono">{{ c }}</th>{% endfor %}
+            {% if data %}<th>Data</th>{% endif %}
+          </tr></thead>
+          <tbody>
+          {% for v in vectors %}
+          <tr class="hover:bg-elevated/60">
+            <td><input type="checkbox" name="keys" value="{{ v.key }}"></td>
+            <td><button type="button" class="link mono text-left" hx-get="{{ ib }}/vectors/show?key={{ v.key | urlencode }}" hx-target="#drawer">{{ v.key }}</button></td>
+            {% for c in chosen %}<td class="mono text-xs max-w-xs truncate" title="{{ preview(v.metadata[c]) if v.metadata and c in v.metadata else '' }}">{{ preview(v.metadata[c]) if v.metadata and c in v.metadata else "" }}</td>{% endfor %}
+            {% if data %}{% set d = v.data.float32 %}<td class="mono text-xs text-muted whitespace-nowrap">[{{ d[:4] | map("round", 4) | join(", ") }}{% if d | length > 4 %}, …{% endif %}] <span class="badge">{{ d | length }}d</span></td>{% endif %}
+          </tr>
+          {% else %}
+          <tr><td colspan="{{ 2 + chosen | length + (1 if data else 0) }}" class="text-center text-muted py-8">
+            {% if next_token %}This page is empty.{% else %}No vectors in this index. Use <b>Put vectors</b> to add some.{% endif %}
+          </td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="flex items-center gap-2 mt-3">
+        <button class="btn-danger" :disabled="n === 0">{{ m.icon("trash") }} Delete selected <span x-text="n ? '(' + n + ')' : ''"></span></button>
+        <span class="flex-1"></span>
+        {% if next_token %}
+        <button type="button" class="btn" hx-get="{{ url(token=next_token) }}" hx-target="#content" hx-push-url="true">Next {{ m.icon("arrow-right") }}</button>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

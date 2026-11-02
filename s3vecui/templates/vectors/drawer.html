@@ -1,0 +1,46 @@
+{% import "macros.html" as m %}
+{% set ib = "/buckets/" ~ bucket_name ~ "/indexes/" ~ index_name %}
+{% call m.drawer(v.key) %}
+<div class="flex flex-wrap gap-2">
+  <a href="{{ ib }}/query?key={{ v.key | urlencode }}" hx-get="{{ ib }}/query?key={{ v.key | urlencode }}" hx-target="#content" hx-push-url="true" class="btn-primary" @click="$root.remove()">{{ m.icon("sparkles") }} Query similar</a>
+  <button type="button" class="btn" hx-get="{{ ib }}/vectors/put?key={{ v.key | urlencode }}" hx-target="#modal">{{ m.icon("pencil") }} Edit</button>
+  <form hx-post="{{ ib }}/vectors/delete" hx-target="#modal" class="contents">
+    <input type="hidden" name="keys" value="{{ v.key }}">
+    <button class="btn-danger">{{ m.icon("trash") }} Delete</button>
+  </form>
+</div>
+
+<div x-data="{ view: 'table' }">
+  <div class="flex items-center gap-1 mb-2">
+    <h3 class="font-medium">Metadata</h3>
+    <span class="flex-1"></span>
+    <button type="button" class="tab-sm" :class="view === 'table' && 'tab-sm-active'" @click="view = 'table'">Table</button>
+    <button type="button" class="tab-sm" :class="view === 'json' && 'tab-sm-active'" @click="view = 'json'">JSON</button>
+  </div>
+  {% if v.metadata %}
+  <table class="table" x-show="view === 'table'">
+    <tbody>
+    {% for k, val in v.metadata.items() | sort %}
+      <tr><td class="mono text-muted w-1/3">{{ k }}</td><td class="mono break-all">{{ val if val is string else val | tojson }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <pre class="code" x-show="view === 'json'" x-cloak><code>{{ metadata_json }}</code></pre>
+  {% else %}<p class="text-muted">No metadata.</p>{% endif %}
+</div>
+
+<div x-data="{ all: false }">
+  <h3 class="font-medium mb-2">Vector</h3>
+  {% if stats %}
+  <dl class="grid grid-cols-5 gap-2 text-xs mb-2">
+    {% for k in ["dim", "min", "max", "mean", "norm"] %}
+    <div class="card p-2"><dt class="text-muted">{{ k }}</dt><dd class="mono">{{ stats[k] | round(4) if k != "dim" else stats[k] }}</dd></div>
+    {% endfor %}
+  </dl>
+  <pre class="code max-h-64"><code x-show="!all">[{{ data[:16] | map("round", 6) | join(", ") }}{% if data | length > 16 %}, …{% endif %}]</code><code x-show="all" x-cloak>{{ data | tojson }}</code></pre>
+  {% if data | length > 16 %}<button type="button" class="btn-ghost-sm mt-1" @click="all = !all" x-text="all ? 'Show first 16' : 'Show all {{ data | length }}'"></button>{% endif %}
+  {% else %}<p class="text-muted">No data returned.</p>{% endif %}
+</div>
+
+{{ m.code_panel(snippet) }}
+{% endcall %}

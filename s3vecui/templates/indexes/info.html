@@ -1,0 +1,38 @@
+{% extends base %}
+{% block title %}{{ idx.indexName }} · Info{% endblock %}
+{% block content %}
+<div x-data="{ code: false }">
+  {% include "indexes/_index_header.html" %}
+  <div class="grid gap-4 max-w-3xl">
+    <div class="card p-4">
+      <div class="flex items-center mb-3"><h2 class="font-medium">Properties</h2><span class="flex-1"></span>{{ m.code_toggle() }}</div>
+      <div x-show="code" x-cloak class="mb-3">{{ m.code_panel(snippet) }}</div>
+      <dl class="props">
+        <dt>ARN</dt><dd class="mono">{{ idx.indexArn }}</dd>
+        <dt>Created</dt><dd>{{ m.ts(idx.creationTime) }}</dd>
+        <dt>Data type</dt><dd class="mono">{{ idx.dataType }}</dd>
+        <dt>Dimension</dt><dd class="mono">{{ idx.dimension }}</dd>
+        <dt>Distance metric</dt><dd class="mono">{{ idx.distanceMetric }}</dd>
+        <dt>Non-filterable keys</dt><dd class="mono">{{ idx.metadataConfiguration.nonFilterableMetadataKeys | join(", ") if idx.metadataConfiguration else "—" }}</dd>
+        <dt>Encryption</dt><dd class="mono">{{ idx.encryptionConfiguration.sseType if idx.encryptionConfiguration else "AES256" }}</dd>
+      </dl>
+    </div>
+    <div class="card p-4" x-data="{ code: false }">
+      <div class="flex items-center mb-3"><h2 class="font-medium">Index mode</h2><span class="flex-1"></span>{{ m.code_toggle() }}</div>
+      <div x-show="code" x-cloak class="mb-3">{{ m.code_panel(mode_snippet) }}</div>
+      <form hx-post="/buckets/{{ bucket_name }}/indexes/{{ idx.indexName }}/info/mode" class="flex items-center gap-4">
+        {% for mode in ["CLASSIC", "ENHANCED"] %}
+        <label class="flex items-center gap-2"><input type="radio" name="mode" value="{{ mode }}" {{ "checked" if (idx.indexMode or "CLASSIC") == mode }}> {{ mode }}</label>
+        {% endfor %}
+        <button class="btn">Save</button>
+      </form>
+    </div>
+    <div class="card p-4" hx-get="/tags?arn={{ idx.indexArn | urlencode }}" hx-trigger="load" hx-swap="innerHTML"><p class="text-muted">Loading tags…</p></div>
+    <div class="card p-4 border-danger/40">
+      <h2 class="font-medium text-danger mb-1">Danger zone</h2>
+      <p class="text-muted mb-3">Deleting an index deletes all of its vectors.</p>
+      <button class="btn-danger" hx-get="/buckets/{{ bucket_name }}/indexes/{{ idx.indexName }}/delete" hx-target="#modal">{{ m.icon("trash") }} Delete index</button>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% import "macros.html" as m %}
+<div id="history" class="card overflow-hidden" x-data="{ open: localStorage.s3v_history !== '0' }">
+  <button type="button" class="w-full flex items-center gap-2 px-3 py-2 text-left hover:bg-elevated/60" :class="open && 'border-b border-border'"
+          @click="open = !open; localStorage.s3v_history = open ? '1' : '0'">
+    <span x-show="open">{{ m.icon("chevron-down", "size-3.5 text-muted") }}</span><span x-show="!open" x-cloak>{{ m.icon("chevron-right", "size-3.5 text-muted") }}</span>
+    <h2 class="font-medium">Recent</h2><span class="badge">{{ history | length }}</span><span class="flex-1"></span><span class="text-muted text-xs">last 10 runs</span>
+  </button>
+  <div x-show="open">
+  {% if history %}
+  <table class="table table-fixed">
+    <thead><tr><th class="w-14">Time</th><th class="w-48">Operation</th><th>Params</th><th class="w-16">Status</th><th class="w-36"></th></tr></thead>
+    <tbody>
+    {% for h in history %}
+    <tr>
+      <td class="text-muted whitespace-nowrap text-xs">{{ h.created_at[11:16] }}</td>
+      <td class="mono truncate">{{ h.op }}</td>
+      <td class="mono text-xs text-muted truncate" title="{{ h.params }}">{{ h.params }}</td>
+      <td><span class="badge {{ 'badge-success' if h.status == 200 else 'badge-warning' }}">{{ h.status or "—" }}</span></td>
+      <td class="whitespace-nowrap">
+        <a href="/console?history={{ h.id }}" class="btn-ghost-sm" title="Load into the editor">{{ m.icon("pencil", "size-3.5") }} Load</a>
+        <form class="inline" hx-post="/console/run" hx-target="#result" hx-indicator="#console-busy"
+              {% if h.op in mutating_ops %}hx-confirm="Run {{ h.op }} again? It modifies data."{% endif %}>
+          <input type="hidden" name="op" value="{{ h.op }}">
+          <input type="hidden" name="params" value="{{ h.params }}">
+          {% if h.op in mutating_ops %}<input type="hidden" name="confirm" value="1">{% endif %}
+          <button class="inline-flex items-center gap-1 h-6 px-2 rounded text-xs font-medium bg-accent text-accent-fg hover:bg-accent/90" title="Run again">{{ m.icon("play", "size-3.5") }} Run</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="text-muted p-3">Nothing run yet.</p>
+  {% endif %}
+  </div>
+</div>

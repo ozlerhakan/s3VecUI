@@ -1,0 +1,28 @@
+{% import "macros.html" as m %}
+{% call m.modal("AWS connection") %}
+<form id="conn" hx-post="/connection" hx-target="#modal" class="space-y-3">
+  <label class="field"><span>Profile</span>
+    <select class="input" name="profile">
+      {% for p in profiles %}<option value="{{ p }}" {{ "selected" if p == sel_profile }}>{{ p }}</option>{% endfor %}
+    </select>
+  </label>
+  <label class="field"><span>Region</span>
+    <input class="input mono" name="region" list="regions" value="{{ sel_region }}" required>
+    <datalist id="regions">{% for r in regions %}<option value="{{ r }}">{% endfor %}</datalist>
+  </label>
+  {% if result %}
+    {% if result.ok %}
+      <div class="rounded border border-success/40 bg-success/10 p-2 text-xs">
+        <p class="text-success font-medium">Connected</p>
+        <p class="mono">account {{ result.account }}</p><p class="mono break-all">{{ result.arn }}</p>
+      </div>
+    {% else %}
+      <div class="rounded border border-danger/40 bg-danger/10 p-2 text-xs"><p class="text-danger font-medium">Failed</p><p class="mono break-all">{{ result.error }}</p></div>
+    {% endif %}
+  {% endif %}
+  <div class="flex justify-end gap-2 pt-2">
+    <button class="btn" name="action" value="test">Test</button>
+    <button class="btn-primary" name="action" value="save">Save</button>
+  </div>
+</form>
+{% endcall %}

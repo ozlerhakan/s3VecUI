@@ -1,0 +1,3 @@
+{% import "macros.html" as m %}
+{% block content %}{% endblock %}
+{% if flash %}<div id="toasts" hx-swap-oob="beforeend">{% with message=flash.message, kind=flash.kind, detail=None %}{% include "toast.html" %}{% endwith %}</div>{% endif %}

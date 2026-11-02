@@ -1,0 +1,122 @@
+{% set ICONS = {
+  "plus": "M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z",
+  "trash": "M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4ZM8.58 7.72a.75.75 0 0 0-1.5.06l.3 7.5a.75.75 0 1 0 1.5-.06l-.3-7.5Zm4.34.06a.75.75 0 1 0-1.5-.06l-.3 7.5a.75.75 0 1 0 1.5.06l.3-7.5Z",
+  "code": "M6.28 5.22a.75.75 0 0 1 0 1.06L2.56 10l3.72 3.72a.75.75 0 0 1-1.06 1.06L.97 10.53a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Zm7.44 0a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L17.44 10l-3.72-3.72a.75.75 0 0 1 0-1.06ZM11.377 2.011a.75.75 0 0 1 .612.867l-2.5 14.5a.75.75 0 0 1-1.478-.255l2.5-14.5a.75.75 0 0 1 .866-.612Z",
+  "copy": "M7 3.5A1.5 1.5 0 0 1 8.5 2h3.879a1.5 1.5 0 0 1 1.06.44l3.122 3.12A1.5 1.5 0 0 1 17 6.622V12.5a1.5 1.5 0 0 1-1.5 1.5h-1v-3.379a3 3 0 0 0-.879-2.121L10.5 5.379A3 3 0 0 0 8.379 4.5H7v-1Z M4.5 6A1.5 1.5 0 0 0 3 7.5v9A1.5 1.5 0 0 0 4.5 18h7a1.5 1.5 0 0 0 1.5-1.5v-5.879a1.5 1.5 0 0 0-.44-1.06L9.44 6.44A1.5 1.5 0 0 0 8.378 6H4.5Z",
+  "check": "M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z",
+  "sun": "M10 2a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 2ZM10 15a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0v-1.5A.75.75 0 0 1 10 15ZM10 7a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM15.657 5.404a.75.75 0 1 0-1.06-1.06l-1.061 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM6.464 14.596a.75.75 0 1 0-1.06-1.06l-1.06 1.06a.75.75 0 0 0 1.06 1.06l1.06-1.06ZM18 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 18 10ZM5 10a.75.75 0 0 1-.75.75h-1.5a.75.75 0 0 1 0-1.5h1.5A.75.75 0 0 1 5 10ZM14.596 15.657a.75.75 0 0 0 1.06-1.06l-1.06-1.061a.75.75 0 1 0-1.06 1.06l1.06 1.06ZM5.404 6.464a.75.75 0 0 0 1.06-1.06l-1.06-1.06a.75.75 0 1 0-1.061 1.06l1.06 1.06Z",
+  "moon": "M7.455 2.004a.75.75 0 0 1 .26.77 7 7 0 0 0 9.958 7.967.75.75 0 0 1 1.067.853A8.5 8.5 0 1 1 6.647 1.921a.75.75 0 0 1 .808.083Z",
+  "x": "M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z",
+  "chevron-down": "M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z",
+  "chevron-right": "M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z",
+  "search": "M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z",
+  "lock": "M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z",
+  "refresh": "M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z",
+  "external": "M4.25 5.5a.75.75 0 0 0-.75.75v8.5c0 .414.336.75.75.75h8.5a.75.75 0 0 0 .75-.75v-4a.75.75 0 0 1 1.5 0v4A2.25 2.25 0 0 1 12.75 17h-8.5A2.25 2.25 0 0 1 2 14.75v-8.5A2.25 2.25 0 0 1 4.25 4h5a.75.75 0 0 1 0 1.5h-5Z M6.194 12.753a.75.75 0 0 0 1.06.053L16.5 4.44v2.81a.75.75 0 0 0 1.5 0v-4.5a.75.75 0 0 0-.75-.75h-4.5a.75.75 0 0 0 0 1.5h2.553l-9.056 8.194a.75.75 0 0 0-.053 1.06Z",
+  "play": "M6.3 2.84A1.5 1.5 0 0 0 4 4.11v11.78a1.5 1.5 0 0 0 2.3 1.27l9.344-5.891a1.5 1.5 0 0 0 0-2.538L6.3 2.841Z",
+  "database": "M10 1c3.866 0 7 1.79 7 4s-3.134 4-7 4-7-1.79-7-4 3.134-4 7-4Zm5.694 8.13c.464-.264.91-.583 1.306-.952V10c0 2.21-3.134 4-7 4s-7-1.79-7-4V8.178c.396.37.842.688 1.306.953C5.838 10.006 7.854 10.5 10 10.5s4.162-.494 5.694-1.37ZM3 13.179V15c0 2.21 3.134 4 7 4s7-1.79 7-4v-1.822c-.396.37-.842.688-1.306.953-1.532.875-3.548 1.369-5.694 1.369s-4.162-.494-5.694-1.37A7.009 7.009 0 0 1 3 13.179Z",
+  "terminal": "M3.25 3A2.25 2.25 0 0 0 1 5.25v9.5A2.25 2.25 0 0 0 3.25 17h13.5A2.25 2.25 0 0 0 19 14.75v-9.5A2.25 2.25 0 0 0 16.75 3H3.25Zm.943 8.752a.75.75 0 0 1 .055-1.06L6.128 9l-1.88-1.693a.75.75 0 1 1 1.004-1.114l2.5 2.25a.75.75 0 0 1 0 1.114l-2.5 2.25a.75.75 0 0 1-1.06-.055ZM9.75 10.25a.75.75 0 0 0 0 1.5h2.5a.75.75 0 0 0 0-1.5h-2.5Z",
+  "shield": "M9.661 2.237a.531.531 0 0 1 .678 0 11.947 11.947 0 0 0 7.078 2.749.5.5 0 0 1 .479.425c.069.52.104 1.05.104 1.59 0 5.162-3.26 9.563-7.834 11.256a.48.48 0 0 1-.332 0C5.26 16.564 2 12.163 2 7c0-.538.035-1.069.104-1.589a.5.5 0 0 1 .48-.425 11.947 11.947 0 0 0 7.077-2.75Zm4.196 5.954a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z",
+  "info": "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z",
+  "pencil": "m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z M3.5 5.75c0-.69.56-1.25 1.25-1.25H10A.75.75 0 0 0 10 3H4.75A2.75 2.75 0 0 0 2 5.75v9.5A2.75 2.75 0 0 0 4.75 18h9.5A2.75 2.75 0 0 0 17 15.25V10a.75.75 0 0 0-1.5 0v5.25c0 .69-.56 1.25-1.25 1.25h-9.5c-.69 0-1.25-.56-1.25-1.25v-9.5Z",
+  "sparkles": "M15.98 1.804a1 1 0 0 0-1.96 0l-.24 1.192a1 1 0 0 1-.784.785l-1.192.238a1 1 0 0 0 0 1.962l1.192.238a1 1 0 0 1 .785.785l.238 1.192a1 1 0 0 0 1.962 0l.238-1.192a1 1 0 0 1 .785-.785l1.192-.238a1 1 0 0 0 0-1.962l-1.192-.238a1 1 0 0 1-.785-.785l-.238-1.192ZM6.949 5.684a1 1 0 0 0-1.898 0l-.683 2.051a1 1 0 0 1-.633.633l-2.051.683a1 1 0 0 0 0 1.898l2.051.684a1 1 0 0 1 .633.632l.683 2.051a1 1 0 0 0 1.898 0l.683-2.051a1 1 0 0 1 .633-.633l2.051-.683a1 1 0 0 0 0-1.898l-2.051-.683a1 1 0 0 1-.633-.633L6.95 5.684ZM13.949 13.684a1 1 0 0 0-1.898 0l-.184.551a1 1 0 0 1-.632.633l-.551.183a1 1 0 0 0 0 1.898l.551.183a1 1 0 0 1 .633.633l.183.551a1 1 0 0 0 1.898 0l.184-.551a1 1 0 0 1 .632-.633l.551-.183a1 1 0 0 0 0-1.898l-.551-.184a1 1 0 0 1-.633-.632l-.183-.551Z",
+  "arrow-right": "M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+} %}
+
+{% macro icon(name, cls="size-4") -%}
+<svg class="{{ cls }} shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" clip-rule="evenodd" d="{{ ICONS[name] }}"/></svg>
+{%- endmacro %}
+
+{% macro crumbs(items) -%}
+<nav class="flex items-center gap-1 text-sm text-muted mb-3">
+  {% for label, href in items %}
+    {% if not loop.last %}
+      <a href="{{ href }}" hx-get="{{ href }}" hx-target="#content" hx-push-url="true" class="hover:text-fg">{{ label }}</a>
+      {{ icon("chevron-right", "size-3.5 text-muted/60") }}
+    {% else %}
+      <span class="text-fg font-medium">{{ label }}</span>
+    {% endif %}
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{% macro tabs(items, active) -%}
+<div class="flex gap-1 border-b border-border mb-4">
+  {% for key, label, href in items %}
+  <a href="{{ href }}" hx-get="{{ href }}" hx-target="#content" hx-push-url="true"
+     class="tab {{ 'tab-active' if key == active else '' }}">{{ label }}</a>
+  {% endfor %}
+</div>
+{%- endmacro %}
+
+{% macro modal(title, size="max-w-lg") -%}
+<div class="fixed inset-0 z-40 flex items-start justify-center bg-black/40 p-4 pt-[8vh]"
+     x-data x-init="$nextTick(() => $el.querySelector('[autofocus]')?.focus())"
+     @keydown.escape.window="$el.remove()" @click.self="$el.remove()">
+  <div class="card w-full {{ size }} shadow-xl" role="dialog" aria-modal="true">
+    <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+      <h2 class="font-semibold">{{ title }}</h2>
+      <button type="button" class="btn-icon" @click="$root.remove()" aria-label="Close">{{ icon("x") }}</button>
+    </div>
+    <div class="p-4 space-y-3">{{ caller() }}</div>
+  </div>
+</div>
+{%- endmacro %}
+
+{% macro drawer(title) -%}
+<div class="fixed inset-y-0 right-0 z-30 w-full max-w-xl bg-surface border-l border-border shadow-xl flex flex-col"
+     x-data @keydown.escape.window="$el.remove()">
+  <div class="flex items-center justify-between px-4 py-3 border-b border-border">
+    <h2 class="font-semibold truncate mono">{{ title }}</h2>
+    <button type="button" class="btn-icon" @click="$root.remove()" aria-label="Close">{{ icon("x") }}</button>
+  </div>
+  <div class="p-4 space-y-4 overflow-y-auto">{{ caller() }}</div>
+</div>
+{%- endmacro %}
+
+{% macro empty_state(title, body="") -%}
+<div class="card p-8 text-center">
+  <p class="font-medium">{{ title }}</p>
+  {% if body %}<p class="text-muted mt-1">{{ body }}</p>{% endif %}
+  {% if caller %}<div class="mt-4 text-left">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro code_panel(snippet, error=None, open=true) -%}
+{% if error %}
+<div class="card p-3 text-sm text-warning">Snippet unavailable: {{ error }}</div>
+{% elif snippet %}
+<div class="card overflow-hidden" x-data="{ tab: 'python', copied: false, open: localStorage.s3v_code !== '0' }">
+  <div class="flex items-center gap-1 px-2 py-1 bg-elevated/50 text-xs" :class="open && 'border-b border-border'">
+    <button type="button" class="btn-ghost-sm" @click="open = !open; localStorage.s3v_code = open ? '1' : '0'" :title="open ? 'Collapse code' : 'Expand code'">
+      <span x-show="open">{{ icon("chevron-down", "size-3.5") }}</span><span x-show="!open" x-cloak>{{ icon("chevron-right", "size-3.5") }}</span> Code
+    </button>
+    <span class="mono text-muted mr-2">{{ snippet.op }}</span>
+    <span class="flex-1"></span>
+    <button type="button" class="tab-sm" :class="tab === 'python' && 'tab-sm-active'" @click="tab = 'python'; open = true" x-show="open">boto3</button>
+    <button type="button" class="tab-sm" :class="tab === 'cli' && 'tab-sm-active'" @click="tab = 'cli'; open = true" x-show="open">AWS CLI</button>
+    <a href="/console?op={{ snippet.op }}&params={{ snippet.params | urlencode }}" class="btn-ghost-sm" title="Open in Console">{{ icon("terminal", "size-3.5") }} Console</a>
+    <button type="button" class="btn-ghost-sm" title="Copy"
+            @click="navigator.clipboard.writeText($refs[tab].value); copied = true; setTimeout(() => copied = false, 1500)">
+      <span x-show="!copied">{{ icon("copy", "size-3.5") }}</span><span x-show="copied" x-cloak class="text-success">{{ icon("check", "size-3.5") }}</span> Copy
+    </button>
+  </div>
+  <pre x-show="open && tab === 'python'" class="code"><code>{{ snippet.python }}</code></pre>
+  <pre x-show="open && tab === 'cli'" x-cloak class="code"><code>{{ snippet.cli }}</code></pre>
+  <textarea x-ref="python" class="hidden" readonly>{{ snippet.python }}</textarea>
+  <textarea x-ref="cli" class="hidden" readonly>{{ snippet.cli }}</textarea>
+</div>
+{% endif %}
+{%- endmacro %}
+
+{% macro code_toggle() -%}
+<button type="button" class="btn-ghost" @click="code = !code" :class="code && 'bg-elevated'" title="Show code">{{ icon("code") }}</button>
+{%- endmacro %}
+
+{% macro snippet_live(url, form_id, snippet) -%}
+<div id="snippet" hx-post="{{ url }}" hx-trigger="change from:#{{ form_id }}" hx-include="#{{ form_id }}" hx-swap="innerHTML">
+  {{ code_panel(snippet) }}
+</div>
+{%- endmacro %}
+
+{% macro ts(t) -%}{{ t.strftime("%Y-%m-%d %H:%M") if t else "" }}{%- endmacro %}
