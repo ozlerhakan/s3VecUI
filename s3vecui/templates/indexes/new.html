@@ -9,6 +9,7 @@
     </label>
   </div>
   <label class="field"><span>Non-filterable metadata keys <span class="text-muted">(comma separated; stored but not usable in filters)</span></span><input class="input mono" name="non_filterable" placeholder="source_text, chunk"></label>
+  <label class="field"><span>Full-text search keys <span class="text-muted">(comma separated, <span class="mono">key</span> or <span class="mono">key:lang</span>; needs an ENHANCED bucket default mode)</span></span><input class="input mono" name="text_search" placeholder="title, passage_body:en"></label>
   <div class="grid grid-cols-2 gap-3">
     <label class="field"><span>Encryption</span>
       <select class="input" name="sse" x-model="sse">

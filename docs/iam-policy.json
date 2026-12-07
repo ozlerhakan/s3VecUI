@@ -35,6 +35,7 @@
         "s3vectors:CreateIndex",
         "s3vectors:DeleteIndex",
         "s3vectors:UpdateIndexMode",
+        "s3vectors:UpdateMetadataConfiguration",
         "s3vectors:PutVectors",
         "s3vectors:DeleteVectors",
         "s3vectors:TagResource",

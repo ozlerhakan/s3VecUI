@@ -1,6 +1,6 @@
 # s3VecUI
 
-Self-hosted web UI for AWS S3 Vectors (all 21 `s3vectors` ops) with a boto3 + AWS CLI code panel on every operation.
+Self-hosted web UI for AWS S3 Vectors (all 22 `s3vectors` ops) with a boto3 + AWS CLI code panel on every operation.
 Stack: Python 3.12, FastAPI, Jinja2, HTMX 2, Alpine.js 3, Tailwind v4 (standalone CLI, no Node), CodeMirror 6 via esm.sh.
 
 ## Commands
@@ -42,6 +42,7 @@ Env: `SECRET_KEY` (random per start if unset → sessions reset on restart), `DB
 - **Profiles**: no default-chain fallback. `aws.s3v()` raises `NoProfile` (→ 409 / toast with "Choose profile") unless the session profile is in `aws.profiles()`; `POST /connection` rejects anything else. Tests get a profile via the `connected` fixture (temp `AWS_CONFIG_FILE`, `s3v` depends on it).
 - **Route handlers are sync `def`** (threadpool); boto3 config is `read_timeout=30`, standard retries ×3.
 - **Destructive UI**: bucket/index delete = type-to-confirm modal; vector delete = two-step POST (first returns a key-list confirm modal, second sends `confirm=1`); console mutating ops need the checkbox.
+- **Full-text / hybrid search** (ENHANCED indexes only): searchable keys live in `metadataConfiguration.textSearchConfigurations` (set at create, or add/remove on the Info tab via `UpdateMetadataConfiguration`; status `BUILDING` → `ACTIVE`). The query form renders one `text_key` (hidden) + `text` input pair per ACTIVE key; `_kwargs` zips the two lists into `queryTexts`. Empty vector + text = full-text only (`queryVector` and `returnDistance` omitted); `returnScores` is only sent with `queryTexts`. Never render one of the pair without the other (e.g. a disabled input) or the lists misalign.
 - `returnData` is off by default in the explorer; drawer shows first 16 floats; console collapses float arrays > 16.
 - Tailwind v4: component classes live in `input.css` under `@layer components`; `@apply` cannot reference other custom classes, so variants repeat the base utilities. Never list two utilities for the same property in one `@apply` (e.g. `bg-surface bg-accent`): Tailwind orders them itself, not by source order. Dark mode = `.dark` on `<html>`, applied only when `localStorage.theme === 'dark'` (light by default; OS preference is ignored). `app.css` is linked with `?v=<mtime>`; restart the dev server after `make css` so the version changes.
 - Tables with long text cells inside an `overflow-hidden` card need `table-fixed` + explicit column widths + `truncate`, or the action column gets clipped (console history).

@@ -9,6 +9,7 @@ from ._common import encryption, parse_tags, snippet
 
 router = APIRouter(prefix="/buckets", dependencies=[Depends(require_user), Depends(csrf_check)])
 PAGE = 50
+LANGUAGES = ["en", "fr", "es", "pt", "it", "de", "nl", "zh", "ja", "ko"]
 
 SAMPLE_POLICY = {
     "Version": "2012-10-17",
@@ -94,7 +95,21 @@ def meta(request: Request, bucket: str, index: str, s3v=Depends(client)):
     return fragment(request, "indexes/meta.html", idx=idx)
 
 
-def _create_kwargs(bucket, name, dimension, metric, non_filterable, sse, kms_key_arn, tags):
+def _text_configs(text):
+    out = []
+    for item in text.replace("\n", ",").split(","):
+        item = item.strip()
+        key, sep, lang = item.rpartition(":")
+        if sep and lang.strip() in LANGUAGES:
+            out.append({"metadataKey": key.strip(), "language": lang.strip()})
+        elif item:
+            out.append({"metadataKey": item})
+    return out
+
+
+def _create_kwargs(
+    bucket, name, dimension, metric, non_filterable, text_search, sse, kms_key_arn, tags
+):
     try:
         dim = int(dimension)
     except ValueError as e:
@@ -106,9 +121,15 @@ def _create_kwargs(bucket, name, dimension, metric, non_filterable, sse, kms_key
         "dimension": dim,
         "distanceMetric": metric,
     }
+    meta = {}
     keys = [k.strip() for k in non_filterable.replace("\n", ",").split(",") if k.strip()]
     if keys:
-        kw["metadataConfiguration"] = {"nonFilterableMetadataKeys": keys}
+        meta["nonFilterableMetadataKeys"] = keys
+    text = _text_configs(text_search)
+    if text:
+        meta["textSearchConfigurations"] = text
+    if meta:
+        kw["metadataConfiguration"] = meta
     enc = encryption(sse, kms_key_arn)
     if enc:
         kw["encryptionConfiguration"] = enc
@@ -127,7 +148,7 @@ def new(request: Request, bucket: str):
         snippet=snippet(
             request,
             "CreateIndex",
-            _create_kwargs(bucket, "", "1024", "cosine", "", "", "", ""),
+            _create_kwargs(bucket, "", "1024", "cosine", "", "", "", "", ""),
         ),
     )
 
@@ -140,11 +161,14 @@ def create_snippet(
     dimension: str = Form("1024"),
     metric: str = Form("cosine"),
     non_filterable: str = Form(""),
+    text_search: str = Form(""),
     sse: str = Form(""),
     kms_key_arn: str = Form(""),
     tags: str = Form(""),
 ):
-    kw = _create_kwargs(bucket, name, dimension, metric, non_filterable, sse, kms_key_arn, tags)
+    kw = _create_kwargs(
+        bucket, name, dimension, metric, non_filterable, text_search, sse, kms_key_arn, tags
+    )
     return fragment(request, "code_panel.html", snippet=snippet(request, "CreateIndex", kw))
 
 
@@ -156,12 +180,15 @@ def create(
     dimension: str = Form(...),
     metric: str = Form("cosine"),
     non_filterable: str = Form(""),
+    text_search: str = Form(""),
     sse: str = Form(""),
     kms_key_arn: str = Form(""),
     tags: str = Form(""),
     s3v=Depends(client),
 ):
-    kw = _create_kwargs(bucket, name, dimension, metric, non_filterable, sse, kms_key_arn, tags)
+    kw = _create_kwargs(
+        bucket, name, dimension, metric, non_filterable, text_search, sse, kms_key_arn, tags
+    )
     s3v.create_index(**kw)
     flash(request, f"Created index {kw['indexName']}")
     return redirect(request, f"/buckets/{bucket}/indexes/{kw['indexName']}")
@@ -276,6 +303,10 @@ def info(request: Request, bucket: str, index: str, s3v=Depends(client)):
                 "indexMode": idx.get("indexMode", "CLASSIC"),
             },
         ),
+        languages=LANGUAGES,
+        text_snippet=snippet(
+            request, "UpdateMetadataConfiguration", _text_add_kwargs(bucket, index, "", "")
+        ),
     )
 
 
@@ -285,6 +316,55 @@ def index_mode(
 ):
     s3v.update_index_mode(vectorBucketName=bucket, indexName=index, indexMode=mode)
     flash(request, f"Index mode set to {mode}")
+    return redirect(request, f"/buckets/{bucket}/indexes/{index}/info")
+
+
+def _text_add_kwargs(bucket, index, key, language):
+    cfg = {"metadataKey": key.strip()}
+    if language:
+        cfg["language"] = language
+    return {
+        "vectorBucketName": bucket,
+        "indexName": index,
+        "add": {"textSearchConfigurations": [cfg]},
+    }
+
+
+@router.post("/{bucket}/indexes/{index}/info/text-search/snippet")
+def text_search_snippet(
+    request: Request, bucket: str, index: str, key: str = Form(""), language: str = Form("")
+):
+    kw = _text_add_kwargs(bucket, index, key, language)
+    return fragment(
+        request, "code_panel.html", snippet=snippet(request, "UpdateMetadataConfiguration", kw)
+    )
+
+
+@router.post("/{bucket}/indexes/{index}/info/text-search")
+def text_search_add(
+    request: Request,
+    bucket: str,
+    index: str,
+    key: str = Form(...),
+    language: str = Form(""),
+    s3v=Depends(client),
+):
+    kw = _text_add_kwargs(bucket, index, key, language)
+    s3v.update_metadata_configuration(**kw)
+    flash(request, f"Full-text search on {key.strip()} is building")
+    return redirect(request, f"/buckets/{bucket}/indexes/{index}/info")
+
+
+@router.post("/{bucket}/indexes/{index}/info/text-search/delete")
+def text_search_delete(
+    request: Request, bucket: str, index: str, key: str = Form(...), s3v=Depends(client)
+):
+    s3v.update_metadata_configuration(
+        vectorBucketName=bucket,
+        indexName=index,
+        delete={"textSearchConfigurations": [{"metadataKey": key}]},
+    )
+    flash(request, f"Removed full-text search on {key}")
     return redirect(request, f"/buckets/{bucket}/indexes/{index}/info")
 
 

@@ -22,7 +22,17 @@ GROUPS = [
         "Bucket policy",
         ["GetVectorBucketPolicy", "PutVectorBucketPolicy", "DeleteVectorBucketPolicy"],
     ),
-    ("Indexes", ["ListIndexes", "GetIndex", "CreateIndex", "UpdateIndexMode", "DeleteIndex"]),
+    (
+        "Indexes",
+        [
+            "ListIndexes",
+            "GetIndex",
+            "CreateIndex",
+            "UpdateIndexMode",
+            "UpdateMetadataConfiguration",
+            "DeleteIndex",
+        ],
+    ),
     ("Vectors", ["ListVectors", "GetVectors", "PutVectors", "QueryVectors", "DeleteVectors"]),
     ("Tags", ["ListTagsForResource", "TagResource", "UntagResource"]),
 ]
@@ -70,6 +80,11 @@ CONSOLE_TEMPLATES = {
         "metadataConfiguration": {"nonFilterableMetadataKeys": ["source_text"]},
     },
     "UpdateIndexMode": {"vectorBucketName": B, "indexName": IX, "indexMode": "ENHANCED"},
+    "UpdateMetadataConfiguration": {
+        "vectorBucketName": B,
+        "indexName": IX,
+        "add": {"textSearchConfigurations": [{"metadataKey": "source_text", "language": "en"}]},
+    },
     "DeleteIndex": {"vectorBucketName": B, "indexName": IX},
     "ListVectors": {
         "vectorBucketName": B,
