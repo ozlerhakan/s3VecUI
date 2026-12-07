@@ -2,6 +2,7 @@
 {% block title %}{{ idx.indexName }} · Query{% endblock %}
 {% block content %}
 {% set ib = "/buckets/" ~ bucket_name ~ "/indexes/" ~ idx.indexName %}
+{% set text_fields = (idx.metadataConfiguration or {}).textSearchConfigurations or [] %}
 <div>
   {% include "indexes/_index_header.html" %}
   <div class="grid grid-cols-[22rem_1fr] gap-4 items-start">
@@ -13,17 +14,32 @@
           <button type="button" class="tab" :class="mode === 'key' && 'tab-active'" @click="mode = 'key'">More like this</button>
         </div>
         <input type="hidden" name="mode" :value="mode">
-        <label class="field" x-show="mode === 'vector'"><span>Query vector <span class="text-muted">({{ idx.dimension }} floats)</span></span><textarea class="input mono h-24" name="vector" spellcheck="false">{{ vector }}</textarea></label>
+        <label class="field" x-show="mode === 'vector'"><span>Query vector <span class="text-muted">({{ idx.dimension }} floats{{ "; empty = full-text only" if text_fields }})</span></span><textarea class="input mono h-24" name="vector" spellcheck="false">{{ vector }}</textarea></label>
         <label class="field" x-show="mode === 'key'" x-cloak><span>Vector key</span><input class="input mono" name="key" value="{{ key }}" placeholder="doc-1"></label>
+        {% if text_fields %}
+        <div class="space-y-2">
+          <div class="text-xs text-muted">Full-text search (BM25; combined with a vector = hybrid, fused by RRF)</div>
+          {% for t in text_fields %}
+          {% if t.status == "BUILDING" %}
+          <label class="field"><span><span class="mono">{{ t.metadataKey }}</span> <span class="badge-warning">BUILDING</span></span><input class="input" disabled placeholder="Not searchable until ACTIVE"></label>
+          {% else %}
+          <label class="field"><span>Text in <span class="mono">{{ t.metadataKey }}</span>{% if t.language %} <span class="badge">{{ t.language }}</span>{% endif %}</span><input type="hidden" name="text_key" value="{{ t.metadataKey }}"><input class="input" name="text" maxlength="1024" placeholder="controller error code E1234"></label>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-xs text-muted">Full-text / hybrid search needs a text search field on an ENHANCED index. Add one on the Info tab.</p>
+        {% endif %}
         <div class="grid grid-cols-2 gap-3">
-          <label class="field"><span>topK</span><input class="input mono" name="top_k" type="number" min="1" max="100" value="10"></label>
+          <label class="field"><span>topK</span><input class="input mono" name="top_k" type="number" min="1" max="10000" value="10"></label>
           <label class="field"><span>queryMode</span>
             <select class="input" name="query_mode"><option value="">index default</option><option>CLASSIC</option><option>ENHANCED</option></select>
           </label>
         </div>
-        <div class="flex gap-4">
+        <div class="flex flex-wrap gap-4">
           <label class="flex items-center gap-2"><input type="checkbox" name="return_distance" value="1" checked> returnDistance</label>
           <label class="flex items-center gap-2"><input type="checkbox" name="return_metadata" value="1" checked> returnMetadata</label>
+          {% if text_fields %}<label class="flex items-center gap-2"><input type="checkbox" name="return_scores" value="1" checked> returnScores</label>{% endif %}
         </div>
         <label class="field"><span>Filter <span class="text-muted">(JSON, optional)</span></span><textarea id="filter" class="input mono h-28" name="filter_json" data-editor="json" spellcheck="false"></textarea></label>
         <div class="flex flex-wrap gap-1">

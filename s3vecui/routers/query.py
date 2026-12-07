@@ -61,6 +61,9 @@ def _kwargs(
     filter_json,
     token,
     resolve,
+    text_keys=(),
+    texts=(),
+    return_scores="",
 ):
     try:
         k = int(top_k)
@@ -73,19 +76,26 @@ def _kwargs(
         data = resolve(key) if resolve else []
     else:
         data = vx.parse_vector(vector) if vector.strip() else []
-    kw = {
-        "vectorBucketName": bucket,
-        "indexName": index,
-        "topK": k,
-        "queryVector": {"float32": data},
-    }
+    query_texts = [
+        {"metadataKey": mk, "text": t.strip()}
+        for mk, t in zip(text_keys, texts, strict=True)
+        if t.strip()
+    ]
+    kw = {"vectorBucketName": bucket, "indexName": index, "topK": k}
+    if data or not query_texts:
+        kw["queryVector"] = {"float32": data}
+    if query_texts:
+        kw["queryTexts"] = query_texts
     flt = vx.parse_json_object(filter_json, "Filter")
     if flt:
         kw["filter"] = flt
     if query_mode:
         kw["queryMode"] = query_mode
-    kw["returnDistance"] = return_distance == "1"
+    if "queryVector" in kw:
+        kw["returnDistance"] = return_distance == "1"
     kw["returnMetadata"] = return_metadata == "1"
+    if query_texts and return_scores == "1":
+        kw["returnScores"] = True
     if token:
         kw["nextToken"] = token
     return kw
@@ -104,6 +114,9 @@ def query_snippet(
     return_distance: str = Form(""),
     return_metadata: str = Form(""),
     filter_json: str = Form(""),
+    text_key: list[str] = Form([]),
+    text: list[str] = Form([]),
+    return_scores: str = Form(""),
 ):
     try:
         kw = _kwargs(
@@ -119,6 +132,9 @@ def query_snippet(
             filter_json,
             "",
             resolve=lambda k: [f"<data of {k}>"],
+            text_keys=text_key,
+            texts=text,
+            return_scores=return_scores,
         )
     except UserError as e:
         return fragment(request, "code_panel.html", snippet=None, error=str(e))
@@ -139,6 +155,9 @@ def run(
     return_metadata: str = Form(""),
     filter_json: str = Form(""),
     token: str = Form(""),
+    text_key: list[str] = Form([]),
+    text: list[str] = Form([]),
+    return_scores: str = Form(""),
     s3v=Depends(client),
 ):
     def resolve(k):
@@ -162,9 +181,12 @@ def run(
         filter_json,
         token,
         resolve=resolve,
+        text_keys=text_key,
+        texts=text,
+        return_scores=return_scores,
     )
-    if not kw["queryVector"]["float32"]:
-        raise UserError("Paste a query vector or pick a key")
+    if "queryVector" in kw and not kw["queryVector"]["float32"]:
+        raise UserError("Paste a query vector, pick a key, or enter search text")
     resp = s3v.query_vectors(**kw)
     results = resp.get("vectors", [])
     distances = [r["distance"] for r in results if "distance" in r]
@@ -177,6 +199,8 @@ def run(
         results=results,
         max_d=max_d,
         metric=resp.get("distanceMetric"),
+        show_distance="queryVector" in kw,
+        show_scores="returnScores" in kw,
         next_token=resp.get("nextToken"),
         append=bool(token),
         snippet=snippet(request, "QueryVectors", kw),

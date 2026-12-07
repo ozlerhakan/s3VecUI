@@ -1,6 +1,8 @@
 import json
 from datetime import datetime
 
+from .conftest import text
+
 B = {
     "vectorBucketName": "demo",
     "vectorBucketArn": "arn:aws:s3vectors:us-east-1:123:bucket/demo",
@@ -135,3 +137,70 @@ def test_info_and_mode_and_delete(client, hx, s3v):
     s3v.add_response("delete_index", {}, {"vectorBucketName": "demo", "indexName": "idx"})
     r = hx.post("/buckets/demo/indexes/idx/delete", data={"confirm_name": "idx"})
     assert r.headers["HX-Redirect"] == "/buckets/demo"
+
+
+def test_create_index_with_text_search(hx, s3v):
+    s3v.add_response(
+        "create_index",
+        {"indexArn": IDX["indexArn"]},
+        {
+            "vectorBucketName": "demo",
+            "indexName": "idx",
+            "dataType": "float32",
+            "dimension": 4,
+            "distanceMetric": "cosine",
+            "metadataConfiguration": {
+                "textSearchConfigurations": [
+                    {"metadataKey": "title"},
+                    {"metadataKey": "body", "language": "en"},
+                    {"metadataKey": "a:b"},
+                ]
+            },
+        },
+    )
+    r = hx.post(
+        "/buckets/demo/indexes",
+        data={"name": "idx", "dimension": "4", "text_search": "title, body:en\na:b"},
+    )
+    assert r.headers["HX-Redirect"] == "/buckets/demo/indexes/idx"
+
+
+def test_text_search_config(client, hx, s3v):
+    get = {"vectorBucketName": "demo", "indexName": "idx"}
+    idx = {
+        **IDX,
+        "metadataConfiguration": {
+            "textSearchConfigurations": [
+                {"metadataKey": "title", "status": "ACTIVE"},
+                {"metadataKey": "body", "language": "en", "status": "BUILDING"},
+            ]
+        },
+    }
+    s3v.add_response("get_index", {"index": idx}, get)
+    r = client.get("/buckets/demo/indexes/idx/info")
+    assert "update_metadata_configuration" in r.text and "BUILDING" in r.text
+    assert "text-search-form" in r.text and "—" in r.text
+    s3v.add_response("get_index", {"index": {**IDX, "indexMode": "CLASSIC"}}, get)
+    r = client.get("/buckets/demo/indexes/idx/info")
+    assert "Requires ENHANCED" in r.text and "text-search-form" not in r.text
+
+    r = hx.post(
+        "/buckets/demo/indexes/idx/info/text-search/snippet", data={"key": "body", "language": "en"}
+    )
+    assert "add={" in r.text and '"language": "en"' in text(r)
+    s3v.add_response(
+        "update_metadata_configuration",
+        {"indexArn": IDX["indexArn"]},
+        {**get, "add": {"textSearchConfigurations": [{"metadataKey": "body", "language": "en"}]}},
+    )
+    r = hx.post(
+        "/buckets/demo/indexes/idx/info/text-search", data={"key": " body ", "language": "en"}
+    )
+    assert r.headers["HX-Redirect"] == "/buckets/demo/indexes/idx/info"
+    s3v.add_response(
+        "update_metadata_configuration",
+        {"indexArn": IDX["indexArn"]},
+        {**get, "delete": {"textSearchConfigurations": [{"metadataKey": "title"}]}},
+    )
+    r = hx.post("/buckets/demo/indexes/idx/info/text-search/delete", data={"key": "title"})
+    assert r.headers["HX-Redirect"] == "/buckets/demo/indexes/idx/info"

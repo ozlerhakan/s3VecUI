@@ -44,6 +44,7 @@ SCREENS = [
             "s3vectors:DeleteVectors",
             "s3vectors:QueryVectors",
             "s3vectors:UpdateIndexMode",
+            "s3vectors:UpdateMetadataConfiguration",
             "s3vectors:DeleteIndex",
         ],
     ),

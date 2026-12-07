@@ -4,20 +4,24 @@
 <div class="space-y-3">
   <div class="card overflow-hidden">
     <table class="table">
-      <thead><tr><th class="w-8">#</th><th>Key</th><th class="w-48">Distance{% if metric %} ({{ metric }}){% endif %}</th><th>Metadata</th></tr></thead>
+      <thead><tr><th class="w-8">#</th><th>Key</th>{% if show_distance %}<th class="w-48">Distance{% if metric %} ({{ metric }}){% endif %}</th>{% endif %}{% if show_scores %}<th>Scores</th>{% endif %}<th>Metadata</th></tr></thead>
       <tbody id="query-rows">
 {% endif %}
 {% for r in results %}
 <tr class="hover:bg-elevated/60">
   <td class="text-muted">{{ loop.index }}</td>
   <td><button type="button" class="link mono text-left" hx-get="{{ ib }}/vectors/show?key={{ r.key | urlencode }}" hx-target="#drawer">{{ r.key }}</button></td>
-  <td>{% if r.distance is defined %}
+  {% if show_distance %}<td>{% if r.distance is defined %}
     <div class="flex items-center gap-2"><div class="h-1.5 flex-1 rounded bg-elevated"><div class="h-1.5 rounded bg-accent" style="width: {{ (r.distance / max_d * 100) if max_d else 0 }}%"></div></div><span class="mono text-xs w-16 text-right">{{ r.distance | round(4) }}</span></div>
-  {% endif %}</td>
+  {% endif %}</td>{% endif %}
+  {% if show_scores %}<td class="whitespace-nowrap">{% if r.scores %}
+    {% if r.scores.fused is defined %}<span class="badge" title="Reciprocal Rank Fusion score">rrf {{ r.scores.fused | round(4) }}</span>{% endif %}
+    {% for b in r.scores.bm25Scores or [] %}<span class="badge" title="BM25 score for {{ b.metadataKey }}">{{ b.metadataKey }} {{ b.score | round(3) }}</span>{% endfor %}
+  {% endif %}</td>{% endif %}
   <td class="mono text-xs max-w-md truncate" title="{{ dumps(r.metadata) if r.metadata else '' }}">{{ dumps(r.metadata) if r.metadata else "" }}</td>
 </tr>
 {% else %}
-{% if not append %}<tr><td colspan="4" class="text-center text-muted py-8">No matches.</td></tr>{% endif %}
+{% if not append %}<tr><td colspan="5" class="text-center text-muted py-8">No matches.</td></tr>{% endif %}
 {% endfor %}
 {% if not append %}
       </tbody>

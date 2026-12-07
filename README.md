@@ -23,8 +23,9 @@ S3 Vectors ships with an API and no console worth the name. Every look at your d
 
 - 🧭 **Vector explorer** — page through an index, see which metadata keys exist (type + coverage), pin them as columns, open any vector in a drawer with stats and a *Query similar* button.
 - 🔎 **Similarity search for humans** — paste a vector or pick a key for *more like this*, add a metadata filter from one‑click examples, read results with distance bars.
+- 🔀 **Full‑text & hybrid search** — mark metadata keys as text‑searchable (BM25) on ENHANCED indexes, then query by text alone or text + vector (RRF‑fused) with per‑field scores.
 - 💻 **Code on every operation** — the exact `boto3` call **and** `aws s3vectors` CLI command, generated from the same kwargs that were sent. Copy it, or open it in the Console.
-- 🖥️ **Dev Tools console** — all 21 S3 Vectors operations, prefilled JSON templates, `⌘⏎` to run, pretty responses, request IDs, last‑10 history.
+- 🖥️ **Dev Tools console** — all 22 S3 Vectors operations, prefilled JSON templates, `⌘⏎` to run, pretty responses, request IDs, last‑10 history.
 - 🛡️ **Hard to shoot yourself** — type‑the‑name confirmations for bucket/index deletion, key list before deleting vectors, explicit checkbox for mutating console ops. All enforced server‑side.
 - 🔁 **Any profile, any region** — pick from `~/.aws/config` in the top bar; *Test* shows the caller identity before you save.
 - 🌗 **Light by default, dark on demand** — dense tables, mono keys, keyboard‑friendly.
